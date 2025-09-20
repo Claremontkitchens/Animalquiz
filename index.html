@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 What Animal Are You? 🐾</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FF6B35, #F7931E, #FFD23F, #EE4B2B);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .quiz-content {
+            padding: 40px;
+        }
+        
+        .question-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-number {
+            background: linear-gradient(45deg, #FFD23F, #F7931E);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        .answers {
+            display: grid;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .answer-btn {
+            background: white;
+            border: 3px solid #FF6B35;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .answer-btn:hover {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.3);
+        }
+        
+        .progress-bar {
+            background: #f0f0f0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .animal-image {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            border: 5px solid #FF6B35;
+        }
+        
+        .result-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: #FF6B35;
+            margin: 20px 0;
+        }
+        
+        .result-description {
+            font-size: 1.2rem;
+            color: #666;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.3rem;
+            }
+            
+            .quiz-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 What Animal Are You? 🐾</h1>
+            <p>Take this fun quiz to discover your animal personality!</p>
+        </div>
+        
+        <div class="quiz-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <!-- Question 1 -->
+            <div class="question-container active" data-question="0">
+                <div class="question-number">Question 1 of 10</div>
+                <div class="question">🌅 What's your favorite time of day?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">🌅 Early morning - I love to start my day strong!</button>
+                    <button class="answer-btn" data-animal="owl">🌙 Late at night - I'm a night owl!</button>
+                    <button class="answer-btn" data-animal="dolphin">☀️ Afternoon - Perfect time to play!</button>
+                    <button class="answer-btn" data-animal="sloth">😴 Anytime I can nap!</button>
+                </div>
+            </div>
+            
+            <!-- Question 2 -->
+            <div class="question-container" data-question="1">
+                <div class="question-number">Question 2 of 10</div>
+                <div class="question">🎉 At a party, you would...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="dolphin">🎪 Be the life of the party!</button>
+                    <button class="answer-btn" data-animal="lion">👑 Lead everyone in fun games!</button>
+                    <button class="answer-btn" data-animal="owl">📚 Find a quiet corner to chat with one friend</button>
+                    <button class="answer-btn" data-animal="sloth">🏠 Prefer to stay home with snacks</button>
+                </div>
+            </div>
+            
+            <!-- Question 3 -->
+            <div class="question-container" data-question="2">
+                <div class="question-number">Question 3 of 10</div>
+                <div class="question">🍕 Your favorite food is...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">🥩 Something hearty and filling!</button>
+                    <button class="answer-btn" data-animal="dolphin">🐟 Fresh fish and seafood!</button>
+                    <button class="answer-btn" data-animal="owl">🥜 Nuts and small snacks</button>
+                    <button class="answer-btn" data-animal="sloth">🍃 Leaves and veggies (I'm not picky!)</button>
+                </div>
+            </div>
+            
+            <!-- Question 4 -->
+            <div class="question-container" data-question="3">
+                <div class="question-number">Question 4 of 10</div>
+                <div class="question">🏃‍♀️ How do you like to move?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="dolphin">🏊‍♀️ Swimming and splashing!</button>
+                    <button class="answer-btn" data-animal="lion">🏃‍♂️ Running fast and strong!</button>
+                    <button class="answer-btn" data-animal="owl">🦅 Flying quietly through the air</button>
+                    <button class="answer-btn" data-animal="sloth">🚶‍♀️ Slowly and carefully</button>
+                </div>
+            </div>
+            
+            <!-- Question 5 -->
+            <div class="question-container" data-question="4">
+                <div class="question-number">Question 5 of 10</div>
+                <div class="question">👥 With friends, you are...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">👑 The leader who makes decisions</button>
+                    <button class="answer-btn" data-animal="dolphin">🤹‍♀️ The funny one who makes everyone laugh</button>
+                    <button class="answer-btn" data-animal="owl">🧠 The smart one who gives good advice</button>
+                    <button class="answer-btn" data-animal="sloth">🤗 The calm one who listens to everyone</button>
+                </div>
+            </div>
+            
+            <!-- Question 6 -->
+            <div class="question-container" data-question="5">
+                <div class="question-number">Question 6 of 10</div>
+                <div class="question">🏠 Your dream home would be...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">🏰 A big castle where I'm the king/queen!</button>
+                    <button class="answer-btn" data-animal="dolphin">🏖️ A beach house by the ocean!</button>
+                    <button class="answer-btn" data-animal="owl">🏠 A cozy treehouse in the forest</button>
+                    <button class="answer-btn" data-animal="sloth">🌳 A hammock between two trees</button>
+                </div>
+            </div>
+            
+            <!-- Question 7 -->
+            <div class="question-container" data-question="6">
+                <div class="question-number">Question 7 of 10</div>
+                <div class="question">😱 When you're scared, you...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">💪 Face it head-on with courage!</button>
+                    <button class="answer-btn" data-animal="dolphin">👥 Call your friends for help</button>
+                    <button class="answer-btn" data-animal="owl">🧠 Think carefully about what to do</button>
+                    <button class="answer-btn" data-animal="sloth">🙈 Hide until it goes away</button>
+                </div>
+            </div>
+            
+            <!-- Question 8 -->
+            <div class="question-container" data-question="7">
+                <div class="question-number">Question 8 of 10</div>
+                <div class="question">🎨 Your favorite color is...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">🟡 Bright yellow like the sun!</button>
+                    <button class="answer-btn" data-animal="dolphin">🔵 Ocean blue!</button>
+                    <button class="answer-btn" data-animal="owl">🟤 Earth brown</button>
+                    <button class="answer-btn" data-animal="sloth">🟢 Peaceful green</button>
+                </div>
+            </div>
+            
+            <!-- Question 9 -->
+            <div class="question-container" data-question="8">
+                <div class="question-number">Question 9 of 10</div>
+                <div class="question">📚 In school, you're best at...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">🏃‍♂️ Sports and being active!</button>
+                    <button class="answer-btn" data-animal="dolphin">🎭 Drama and making friends!</button>
+                    <button class="answer-btn" data-animal="owl">🧮 Math and solving puzzles</button>
+                    <button class="answer-btn" data-animal="sloth">🎨 Art and taking my time</button>
+                </div>
+            </div>
+            
+            <!-- Question 10 -->
+            <div class="question-container" data-question="9">
+                <div class="question-number">Question 10 of 10</div>
+                <div class="question">🌟 Your superpower would be...</div>
+                <div class="answers">
+                    <button class="answer-btn" data-animal="lion">💪 Super strength!</button>
+                    <button class="answer-btn" data-animal="dolphin">🗣️ Talking to all sea creatures!</button>
+                    <button class="answer-btn" data-animal="owl">🔮 Seeing in the dark and knowing everything!</button>
+                    <button class="answer-btn" data-animal="sloth">⏰ Slowing down time to enjoy every moment</button>
+                </div>
+            </div>
+            
+            <!-- Results -->
+            <div class="result-container" id="resultContainer">
+                <div class="animal-image" id="animalImage">🦁</div>
+                <div class="result-title" id="resultTitle">You're a Lion!</div>
+                <div class="result-description" id="resultDescription">
+                    You're brave, strong, and a natural leader! Just like a lion, you love to be in charge and protect your friends. You're confident and always ready for an adventure!
+                </div>
+                <button class="restart-btn" onclick="restartQuiz()">Take Quiz Again! 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let scores = {
+            lion: 0,
+            dolphin: 0,
+            owl: 0,
+            sloth: 0
+        };
+
+        const animalResults = {
+            lion: {
+                emoji: '🦁',
+                title: "You're a Lion!",
+                description: "You're brave, strong, and a natural leader! Just like a lion, you love to be in charge and protect your friends. You're confident and always ready for an adventure! ROAR! 🦁👑"
+            },
+            dolphin: {
+                emoji: '🐬',
+                title: "You're a Dolphin!",
+                description: "You're playful, friendly, and super smart! Like a dolphin, you love making friends and having fun. You're always ready to help others and make everyone smile! 🐬🌊"
+            },
+            owl: {
+                emoji: '🦉',
+                title: "You're an Owl!",
+                description: "You're wise, thoughtful, and really smart! Just like an owl, you love learning new things and thinking carefully. You're the friend everyone comes to for advice! 🦉📚"
+            },
+            sloth: {
+                emoji: '🦥',
+                title: "You're a Sloth!",
+                description: "You're calm, peaceful, and know how to enjoy life! Like a sloth, you take your time and appreciate every moment. You're a great friend who helps everyone feel relaxed! 🦥🌿"
+            }
+        };
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / 10) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showQuestion(questionIndex) {
+            // Hide all questions
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // Show current question
+            const questionContainers = document.querySelectorAll('.question-container');
+            if (questionIndex < questionContainers.length) {
+                questionContainers[questionIndex].classList.add('active');
+                updateProgress();
+            }
+        }
+
+        function selectAnswer(animal) {
+            scores[animal]++;
+            currentQuestion++;
+            
+            if (currentQuestion < 10) {
+                setTimeout(() => {
+                    showQuestion(currentQuestion);
+                }, 300);
+            } else {
+                setTimeout(() => {
+                    showResults();
+                }, 300);
+            }
+        }
+
+        function showResults() {
+            // Find the animal with the highest score
+            let maxScore = 0;
+            let resultAnimal = 'lion';
+            
+            for (let animal in scores) {
+                if (scores[animal] > maxScore) {
+                    maxScore = scores[animal];
+                    resultAnimal = animal;
+                }
+            }
+            
+            // Hide all questions
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // Show results
+            const result = animalResults[resultAnimal];
+            document.getElementById('animalImage').textContent = result.emoji;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultDescription').textContent = result.description;
+            document.getElementById('resultContainer').classList.add('active');
+            
+            // Update progress to 100%
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = {
+                lion: 0,
+                dolphin: 0,
+                owl: 0,
+                sloth: 0
+            };
+            
+            document.getElementById('resultContainer').classList.remove('active');
+            document.getElementById('progressFill').style.width = '0%';
+            showQuestion(0);
+        }
+
+        // Add event listeners to all answer buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const animal = this.getAttribute('data-animal');
+                    selectAnswer(animal);
+                });
+            });
+            
+            // Initialize progress
+            updateProgress();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982164f06583f77c',t:'MTc1ODM3MjA1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
